@@ -786,11 +786,23 @@
       seedLog();
     }
 
+    fixSpots();
+
     // 포근이는 언제나 명단에 있어요
     var hasBase = false;
     state.chars.forEach(function (c) { if (c.id === "pogeun") { hasBase = true; } });
     if (!hasBase) { state.chars.unshift(normalizeChar(baseChar())); }
     if (!state.chars.length) { state.chars = [normalizeChar(baseChar())]; }
+  }
+
+  // 저장된 자리가 지금 지도 기준에서 너무 멀면(예전 지도 좌표) 그 공간의 기본 자리로 되돌려요
+  function fixSpots() {
+    state.chars.forEach(function (c) {
+      var z = zoneOf(c.zone);
+      if (Math.abs(c.spot.x - z.spot.x) > 10 || Math.abs(c.spot.y - z.spot.y) > 10) {
+        c.spot = randSpotIn(c.zone);
+      }
+    });
   }
 
   function seedLog() {
