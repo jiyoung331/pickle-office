@@ -153,7 +153,7 @@
     100%{ transform:scale(1.5); opacity:0; }
   }
   .hs-label{
-    position:absolute; left:50%; top:calc(50% + 15px); transform:translateX(-50%);
+    position:absolute; left:50%; bottom:calc(50% + 15px); transform:translateX(-50%);
     display:inline-flex; align-items:center; gap:3px;
     padding:2px 8px 3px; border-radius:999px;
     background:rgba(255,255,255,.92); border:1px solid rgba(255,255,255,.95);
@@ -572,7 +572,7 @@
   var ZONES = [
     {
       id: "meeting", name: "회의실", icon: "🗣️", tag: "일정·약속 조율 중",
-      dot: { x: 26.5, y: 33.5 }, spot: { x: 22, y: 51.5 },
+      dot: { x: 26.5, y: 33.5 }, spot: { x: 21.5, y: 47.5 },
       tint: "#EAF8F2", accent: "#6FBFA3",
       desc: "유리벽 너머 민트색 의자가 둥글게 놓인 회의실이에요. 약속을 잡거나 일정이 겹치지 않는지 함께 맞춰 보는 방이에요.",
       lines: [
@@ -799,7 +799,7 @@
   function fixSpots() {
     state.chars.forEach(function (c) {
       var z = zoneOf(c.zone);
-      if (Math.abs(c.spot.x - z.spot.x) > 10 || Math.abs(c.spot.y - z.spot.y) > 10) {
+      if (Math.abs(c.spot.x - z.spot.x) > 6 || Math.abs(c.spot.y - z.spot.y) > 6) {
         c.spot = randSpotIn(c.zone);
       }
     });
