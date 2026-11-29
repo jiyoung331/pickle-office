@@ -688,6 +688,11 @@
     if (j === -1) { return "로"; }
     return (j === 0 || j === 8) ? "로" : "으로";
   }
+  function igaParticle(word) {
+    var j = hangulJong(word);
+    if (j === -1) { return "가"; }
+    return j === 0 ? "가" : "이";
+  }
   function eulParticle(word) {
     var j = hangulJong(word);
     if (j === -1) { return "를"; }
@@ -1030,9 +1035,9 @@
 
     if (!o.quiet) {
       say(id, z.name + roParticle(z.name) + " 갈게요~", 1700);
-      addLog(c.name + "가 " + prev.name + "에서 " + z.name + roParticle(z.name) + " 이동했어요", id);
+      addLog(c.name + igaParticle(c.name) + " " + prev.name + "에서 " + z.name + roParticle(z.name) + " 이동했어요", id);
     }
-    if (sheetMode === "zone" || sheetMode === "char") { renderSheet(); }
+    if (!o.quiet && (sheetMode === "zone" || sheetMode === "char")) { renderSheet(); }
     return dur;
   }
 
@@ -1150,7 +1155,9 @@
 
     var actions = '<button type="button" class="btn ghost" data-say="' + esc(c.id) + '">한마디 더 듣기</button>';
     if (c.custom) {
-      actions += '<button type="button" class="btn danger" data-remove="' + esc(c.id) + '">명단에서 빼기</button>';
+      var armed = (pendingRemove === c.id);
+      actions += '<button type="button" class="btn danger' + (armed ? " is-armed" : "") + '" data-remove="' + esc(c.id) + '">' +
+        (armed ? "정말 뺄까요? 한 번 더 눌러 주세요" : "명단에서 빼기") + "</button>";
     }
 
     sheetBody.innerHTML =
@@ -1253,7 +1260,7 @@
       state.chars = state.chars.filter(function (x) { return x.id !== id; });
       pendingRemove = null;
       buildCharacters();
-      if (c) { addLog(c.name + "가 잠시 자리를 비웠어요", null); }
+      if (c) { addLog(c.name + igaParticle(c.name) + " 잠시 자리를 비웠어요", null); }
       save();
       closeSheet();
       toast("명단에서 뺐어요");
@@ -1295,7 +1302,7 @@
 
     state.chars.push(c);
     buildCharacters();
-    addLog(display + "가 합동비서실에 합류했어요! 🎉", c.id);
+    addLog(display + igaParticle(display) + " 합동비서실에 합류했어요! 🎉", c.id);
     save();
     closeSheet();
     toast(display + " 합류 완료!");
