@@ -177,7 +177,7 @@
   /* pickles on map */
   .pickle{
     position:absolute; left:50%; top:70%;
-    width:8.6%; min-width:40px; max-width:74px; z-index:5;
+    width:7.8%; min-width:38px; max-width:66px; z-index:5;
     transform:translate(-50%,-100%);
     appearance:none; -webkit-appearance:none; padding:0; border:0; background:none; cursor:pointer;
     transition-property:left, top; transition-duration:1.1s;
@@ -572,7 +572,7 @@
   var ZONES = [
     {
       id: "meeting", name: "회의실", icon: "🗣️", tag: "일정·약속 조율 중",
-      dot: { x: 26.5, y: 33.5 }, spot: { x: 25.5, y: 42.5 },
+      dot: { x: 26.5, y: 33.5 }, spot: { x: 25, y: 50 },
       tint: "#EAF8F2", accent: "#6FBFA3",
       desc: "유리벽 너머 민트색 의자가 둥글게 놓인 회의실이에요. 약속을 잡거나 일정이 겹치지 않는지 함께 맞춰 보는 방이에요.",
       lines: [
@@ -583,7 +583,7 @@
     },
     {
       id: "desk", name: "메인 데스크", icon: "💌", tag: "지영님 소식 살피는 중",
-      dot: { x: 66, y: 36 }, spot: { x: 65.5, y: 47 },
+      dot: { x: 66, y: 36 }, spot: { x: 67, y: 50 },
       tint: "#FCEFF3", accent: "#DF93A9",
       desc: "큰 창가에 놓인 포근이의 메인 데스크예요. 지영님께 알려드릴 소식과 오늘 챙길 일을 여기서 먼저 살펴요.",
       lines: [
@@ -594,7 +594,7 @@
     },
     {
       id: "work", name: "작업실", icon: "💼", tag: "리뷰 포인트 정리 중",
-      dot: { x: 40.5, y: 53 }, spot: { x: 40, y: 66 },
+      dot: { x: 40.5, y: 53 }, spot: { x: 44, y: 70 },
       tint: "#F4F0FC", accent: "#A99BD8",
       desc: "네 자리 책상이 모인 집중 업무 공간이에요. 후기 포인트 계산이나 서류 정리처럼 머리를 써야 하는 일을 여기서 해요.",
       lines: [
@@ -605,7 +605,7 @@
     },
     {
       id: "lounge", name: "라운지", icon: "☕", tag: "잠깐 휴식 중",
-      dot: { x: 70, y: 70 }, spot: { x: 73, y: 79 },
+      dot: { x: 70, y: 70 }, spot: { x: 71, y: 85 },
       tint: "#F1EDFB", accent: "#B9A8E4",
       desc: "보라색 곡선 소파와 둥근 티테이블이 있는 쉼터예요. 일이 끝나면 여기서 잠깐 충전하고 가요.",
       lines: [
@@ -616,7 +616,7 @@
     },
     {
       id: "lobby", name: "현관", icon: "🚪", tag: "지영님 맞을 준비 중",
-      dot: { x: 17.5, y: 72 }, spot: { x: 18, y: 82 },
+      dot: { x: 17.5, y: 72 }, spot: { x: 20, y: 84 },
       tint: "#FFF3F0", accent: "#E8A98F",
       desc: "나무 문과 화분이 있는 현관 로비예요. 지영님이 오시면 제일 먼저 여기서 맞이해요.",
       lines: [
@@ -699,7 +699,7 @@
     return {
       id: "pogeun", name: "포근이", owner: "지영님의 피클",
       c1: "#45BF63", c2: "#8FE08A", glasses: false, custom: false,
-      zone: "desk", spot: { x: 65.5, y: 47 }, line: "메인 데스크에서 지영님 소식 살펴보는 중이에요 💌"
+      zone: "desk", spot: { x: 67, y: 50 }, line: "메인 데스크에서 지영님 소식 살펴보는 중이에요 💌"
     };
   }
 
@@ -986,7 +986,7 @@
       c.spot = target;
       placeChar(c, true, dur);
       save();
-      return;
+      return dur;
     }
 
     c.zone = zoneId;
@@ -1003,6 +1003,7 @@
       addLog(c.name + "가 " + prev.name + "에서 " + z.name + "으로 이동했어요", id);
     }
     if (sheetMode === "zone" || sheetMode === "char") { renderSheet(); }
+    return dur;
   }
 
   /* 가만히 있지 않고 조금씩 자리를 옮겨요 */
@@ -1380,8 +1381,11 @@
       var zid = el.getAttribute("data-zone");
       zoneEls[zid] = el;
       el.addEventListener("click", function () {
+        var c = getChar("pogeun");
+        var wait = 0.8;
+        if (c) { wait = Math.min(travelDuration(c, zid === c.zone ? c.spot : randSpotIn(zid)), 1.2); }
         walkTo("pogeun", zid);
-        openZone(zid);
+        window.setTimeout(function () { openZone(zid); }, Math.round(wait * 1000) + 160);
       });
     });
 
