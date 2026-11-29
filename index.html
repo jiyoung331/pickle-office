@@ -572,7 +572,7 @@
   var ZONES = [
     {
       id: "meeting", name: "회의실", icon: "🗣️", tag: "일정·약속 조율 중",
-      dot: { x: 26.5, y: 33.5 }, spot: { x: 25, y: 50 },
+      dot: { x: 26.5, y: 33.5 }, spot: { x: 22, y: 51.5 },
       tint: "#EAF8F2", accent: "#6FBFA3",
       desc: "유리벽 너머 민트색 의자가 둥글게 놓인 회의실이에요. 약속을 잡거나 일정이 겹치지 않는지 함께 맞춰 보는 방이에요.",
       lines: [
@@ -583,7 +583,7 @@
     },
     {
       id: "desk", name: "메인 데스크", icon: "💌", tag: "지영님 소식 살피는 중",
-      dot: { x: 66, y: 36 }, spot: { x: 67, y: 50 },
+      dot: { x: 66, y: 36 }, spot: { x: 68, y: 52 },
       tint: "#FCEFF3", accent: "#DF93A9",
       desc: "큰 창가에 놓인 포근이의 메인 데스크예요. 지영님께 알려드릴 소식과 오늘 챙길 일을 여기서 먼저 살펴요.",
       lines: [
@@ -594,7 +594,7 @@
     },
     {
       id: "work", name: "작업실", icon: "💼", tag: "리뷰 포인트 정리 중",
-      dot: { x: 40.5, y: 53 }, spot: { x: 44, y: 70 },
+      dot: { x: 40.5, y: 53 }, spot: { x: 42, y: 72 },
       tint: "#F4F0FC", accent: "#A99BD8",
       desc: "네 자리 책상이 모인 집중 업무 공간이에요. 후기 포인트 계산이나 서류 정리처럼 머리를 써야 하는 일을 여기서 해요.",
       lines: [
@@ -605,7 +605,7 @@
     },
     {
       id: "lounge", name: "라운지", icon: "☕", tag: "잠깐 휴식 중",
-      dot: { x: 70, y: 70 }, spot: { x: 71, y: 85 },
+      dot: { x: 70, y: 70 }, spot: { x: 71, y: 87 },
       tint: "#F1EDFB", accent: "#B9A8E4",
       desc: "보라색 곡선 소파와 둥근 티테이블이 있는 쉼터예요. 일이 끝나면 여기서 잠깐 충전하고 가요.",
       lines: [
@@ -616,7 +616,7 @@
     },
     {
       id: "lobby", name: "현관", icon: "🚪", tag: "지영님 맞을 준비 중",
-      dot: { x: 17.5, y: 72 }, spot: { x: 20, y: 84 },
+      dot: { x: 17.5, y: 72 }, spot: { x: 19, y: 88 },
       tint: "#FFF3F0", accent: "#E8A98F",
       desc: "나무 문과 화분이 있는 현관 로비예요. 지영님이 오시면 제일 먼저 여기서 맞이해요.",
       lines: [
@@ -676,6 +676,23 @@
     var m = d.getMinutes();
     return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
   }
+  function hangulJong(word) {
+    var str = String(word == null ? "" : word).replace(/\s+$/, "");
+    if (!str.length) { return -1; }
+    var code = str.charCodeAt(str.length - 1);
+    if (code >= 0xAC00 && code <= 0xD7A3) { return (code - 0xAC00) % 28; }
+    return -1;
+  }
+  function roParticle(word) {
+    var j = hangulJong(word);
+    if (j === -1) { return "로"; }
+    return (j === 0 || j === 8) ? "로" : "으로";
+  }
+  function eulParticle(word) {
+    var j = hangulJong(word);
+    if (j === -1) { return "를"; }
+    return j === 0 ? "를" : "을";
+  }
   function reducedMotion() {
     return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
@@ -699,7 +716,7 @@
     return {
       id: "pogeun", name: "포근이", owner: "지영님의 피클",
       c1: "#45BF63", c2: "#8FE08A", glasses: false, custom: false,
-      zone: "desk", spot: { x: 67, y: 50 }, line: "메인 데스크에서 지영님 소식 살펴보는 중이에요 💌"
+      zone: "desk", spot: { x: 68, y: 52 }, line: "메인 데스크에서 지영님 소식 살펴보는 중이에요 💌"
     };
   }
 
@@ -891,6 +908,7 @@
     var el = charEls[c.id];
     if (!el) { return; }
     clearTimeout(moveTimers[c.id]);
+    el.setAttribute("aria-label", c.name + " — " + zoneOf(c.zone).name + ". 눌러서 무슨 일을 하는지 보기");
 
     if (!animate) {
       el.style.transitionDuration = "0s";
@@ -999,8 +1017,8 @@
     save();
 
     if (!o.quiet) {
-      say(id, z.name + "로 갈게요~", 1700);
-      addLog(c.name + "가 " + prev.name + "에서 " + z.name + "으로 이동했어요", id);
+      say(id, z.name + roParticle(z.name) + " 갈게요~", 1700);
+      addLog(c.name + "가 " + prev.name + "에서 " + z.name + roParticle(z.name) + " 이동했어요", id);
     }
     if (sheetMode === "zone" || sheetMode === "char") { renderSheet(); }
     return dur;
@@ -1447,8 +1465,8 @@
         if (!target) { return; }
         var z = zoneOf(sheetId);
         walkTo(cid, sheetId, { quiet: true });
-        addLog(target.name + "를 " + z.name + "으로 불렀어요", cid);
-        say(cid, "부르셨어요? " + z.name + "으로 갈게요!", 3200);
+        addLog(target.name + eulParticle(target.name) + " " + z.name + roParticle(z.name) + " 불렀어요", cid);
+        say(cid, "부르셨어요? " + z.name + roParticle(z.name) + " 갈게요!", 3200);
         closeSheet();
         return;
       }
