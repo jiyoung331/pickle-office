@@ -380,7 +380,7 @@
     </div>
     <div class="status-pill" aria-live="polite">
       <span class="pulse" aria-hidden="true"></span>
-      <span>근무 중 · <b id="onlineCount">2</b>마리 접속</span>
+      <span>근무 중 · <b id="onlineCount">1</b>마리 접속</span>
     </div>
   </header>
 
@@ -689,13 +689,15 @@
         id: "pogeun", name: "포근이", owner: "지영님의 피클",
         c1: "#56B847", c2: "#6BCB5B", glasses: false, custom: false,
         room: "workspace", sp: { x: 0.34, y: 0.25 }, line: "네이버 쇼핑 후기 9건 대기 중이에요!"
-      },
-      {
-        id: "kihoon", name: "기훈님 피클", owner: "김기훈님의 피클",
-        c1: "#3E97D6", c2: "#66B6E8", glasses: true, custom: false,
-        room: "meeting", sp: { x: 0.66, y: 0.45 }, line: "다음 주 약속 조율 중이에요 🗓️"
       }
     ];
+  }
+
+  // 저장된 명단에서 기본 피클이 아닌 캐릭터(예전 명단)는 걸러 내요
+  function isBaseChar(c) {
+    var base = baseChars();
+    for (var i = 0; i < base.length; i++) { if (base[i].id === c.id) { return true; } }
+    return false;
   }
 
   function normalizeChar(c) {
@@ -722,13 +724,22 @@
 
     if (saved && Object.prototype.toString.call(saved.chars) === "[object Array]" && saved.chars.length) {
       state = {
-        chars: saved.chars.map(normalizeChar),
+        chars: saved.chars.map(normalizeChar).filter(function (c) {
+          return c.custom || isBaseChar(c);
+        }),
         todos: (Object.prototype.toString.call(saved.todos) === "[object Array]")
           ? saved.todos.map(function (t) { return { id: String(t.id || ("t-" + Math.random().toString(36).slice(2, 8))), text: String(t.text || ""), done: !!t.done }; })
           : DEFAULT_TODOS.map(function (t) { return { id: t.id, text: t.text, done: false }; }),
         memo: typeof saved.memo === "string" ? saved.memo : "",
-        log: (Object.prototype.toString.call(saved.log) === "[object Array]") ? saved.log.slice(0, 24) : []
+        log: []
       };
+      if (Object.prototype.toString.call(saved.log) === "[object Array]") {
+        // 명단에 없는 피클의 옛 기록은 남기지 않아요
+        state.log = saved.log.filter(function (item) {
+          if (!item || !item.by) { return true; }
+          return !!getChar(item.by);
+        }).slice(0, 24);
+      }
       // 기본 피클은 항상 명단에 있어요
       baseChars().forEach(function (b) {
         var found = false;
@@ -749,8 +760,7 @@
   function seedLog() {
     var now = Date.now();
     state.log = [
-      { t: now, text: "포근이가 작업실에서 오늘 업무를 시작했어요 🌱", by: "pogeun" },
-      { t: now - 60000, text: "기훈님 피클이 회의실에서 일정을 맞추고 있어요", by: "kihoon" }
+      { t: now, text: "포근이가 작업실에서 오늘 업무를 시작했어요 🌱", by: "pogeun" }
     ];
   }
 
